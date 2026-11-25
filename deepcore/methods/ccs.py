@@ -2,6 +2,7 @@ import torch
 import pickle
 
 from .earlytrain import EarlyTrain
+from .methods_utils.topological import default_mislabel_ratio, default_mislabel_score_path
 from ..nets.nets_utils import MyDataParallel
 
 
@@ -16,18 +17,18 @@ class CCS(EarlyTrain):
         specific_model="ResNet50",
         torchvision_pretrain: bool = False,
         balance: bool = False,
-        data_score_path: str = 'index/td_mislabel_data_score/cifar100/data-score-all-data.pickle',
+        mislabel_score_path: str = None,     # None -> index/td_mislabel_data_score/<dataset>/...
         coreset_key: str = 'accumulated_margin',
-        mis_ratio: float = 0.5,
+        mislabel_ratio: float = None,        # None -> paper default (Table 20b)
         **kwargs
     ):
         super().__init__(dst_train, args, fraction, random_seed, epochs, specific_model,
                          torchvision_pretrain=torchvision_pretrain, **kwargs)
         self.balance = balance
         self.n_train = len(dst_train)
-        self.data_score_path = data_score_path
+        self.data_score_path = mislabel_score_path or default_mislabel_score_path(args.dataset)
         self.coreset_key = coreset_key
-        self.mis_ratio = mis_ratio
+        self.mis_ratio = default_mislabel_ratio(args.dataset, fraction) if mislabel_ratio is None else mislabel_ratio
 
     def before_train(self):
         pass

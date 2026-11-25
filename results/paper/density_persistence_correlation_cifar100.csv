@@ -1,0 +1,9 @@
+proxy_arch,pearson_r
+resnet18,0.117
+resnet50,0.106
+resnet101,0.076
+efficientnet_b0,0.102
+efficientnet_v2_m,0.11
+swin_v2_t,0.14
+swin_v2_b,0.104
+vit_l_16,0.061

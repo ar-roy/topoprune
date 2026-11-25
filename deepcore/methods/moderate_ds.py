@@ -2,9 +2,7 @@ import torch
 import numpy as np
 
 from .earlytrain import EarlyTrain
-from .methods_utils import (
-    get_features_torchvision,
-)
+from .methods_utils import load_features
 from ..nets.nets_utils import MyDataParallel
 
 
@@ -19,11 +17,15 @@ class ModerateDS(EarlyTrain):
         specific_model="ResNet50",
         torchvision_pretrain: bool = False,
         balance: bool = False,
+        proxy_arch: str = 'resnet50',
+        features_path: str = None,
         **kwargs
     ):
         super().__init__(dst_train, args, fraction, random_seed, epochs, specific_model,
                          torchvision_pretrain=torchvision_pretrain, **kwargs)
         self.balance = balance
+        self.proxy_arch = proxy_arch
+        self.features_path = features_path
 
     def before_train(self):
         pass
@@ -109,7 +111,7 @@ class ModerateDS(EarlyTrain):
         return torch.tensor(keep_ids, dtype=torch.long)
 
     def finish_run(self):
-        features, targets = get_features_torchvision(self.args)
+        features, targets = load_features(self.args, self.proxy_arch, self.features_path)
         distance = self.get_distance(features, targets)
         if self.balance:
             selection_result = self.get_idx_balanced(self.fraction, distance, targets)

@@ -11,6 +11,27 @@ from time import sleep
 import pickle
 
 
+def method_specific_args(args):
+    """Keyword arguments forwarded to the selected coreset method (only the ones it accepts)."""
+    kwargs = {}
+    if args.selection in ('TopoPrune', 'D2', 'ModerateDS'):
+        kwargs.update(proxy_arch=args.proxy_arch, features_path=args.features_path)
+    if args.selection in ('TopoPrune', 'D2', 'CCS'):
+        kwargs.update(mislabel_ratio=args.mislabel_ratio, mislabel_score_path=args.mislabel_score_path)
+    if args.selection == 'TopoPrune':
+        kwargs.update(
+            scores_path=args.topo_scores,
+            tda_steps=args.topo_steps,
+            tda_complex=args.topo_complex,
+            kde_bandwidth=args.topo_bandwidth,
+            alpha=args.topo_alpha,
+            beta=args.topo_beta,
+            mislabel_proxy=args.mislabel_proxy,
+            n_jobs=args.topo_jobs,
+        )
+    return kwargs
+
+
 def main():
     parser = argparse.ArgumentParser(description='Parameter Processing')
 
@@ -85,6 +106,37 @@ def main():
     parser.add_argument('--submodular', default="GraphCut", help="specifiy submodular function to use")
     parser.add_argument('--submodular_greedy', default="LazyGreedy", help="specifiy greedy algorithm for submodular optimization")
     parser.add_argument('--uncertainty', default="Entropy", help="specifiy uncertanty score to use")
+
+    # Embeddings shared by the training-free methods (TopoPrune, D2, ModerateDS)
+    embed_group = parser.add_argument_group('Embeddings (TopoPrune, D2, ModerateDS)')
+    embed_group.add_argument('--proxy_arch', type=str, default='resnet50',
+                             help='ImageNet-pretrained torchvision network used to embed the training set')
+    embed_group.add_argument('--features_path', type=str, default=None,
+                             help='cached embeddings (.npz with "features" and "targets") used instead of --proxy_arch')
+
+    # TopoPrune
+    topo_group = parser.add_argument_group('TopoPrune')
+    topo_group.add_argument('--topo_scores', type=str, default=None,
+                            help='precomputed topological scores from selection_multipers.py '
+                                 '(e.g. index/ph_scores/cifar100/resnet50_weak_delaunay_loss_normalized_51steps_2dim.pkl);'
+                                 ' computed on the fly if omitted')
+    topo_group.add_argument('--topo_steps', type=int, default=6, help='persistence optimization steps')
+    topo_group.add_argument('--topo_complex', type=str, default='weak_delaunay', help='multipers complex')
+    topo_group.add_argument('--topo_bandwidth', type=float, default=0.4, help='KDE bandwidth (density score / theta)')
+    topo_group.add_argument('--topo_alpha', type=float, default=0.5, help='weight of the local persistence score')
+    topo_group.add_argument('--topo_beta', type=float, default=0.5, help='weight of the global density score')
+    topo_group.add_argument('--topo_jobs', type=int, default=8,
+                            help='parallel workers for on-the-fly persistence optimization')
+
+    # Mislabel filtering
+    mis_group = parser.add_argument_group('Mislabel filtering (TopoPrune, D2, CCS)')
+    mis_group.add_argument('--mislabel_ratio', type=float, default=None,
+                           help='fraction of the training set filtered as mislabeled; '
+                                'defaults to the paper setting for the dataset and --fraction (Table 20b)')
+    mis_group.add_argument('--mislabel_score_path', type=str, default=None,
+                           help='training-dynamics (AUM) scores; defaults to index/td_mislabel_data_score/<dataset>/')
+    mis_group.add_argument('--mislabel_proxy', type=str, default='aum', choices=['aum', 'nlps', 'none'],
+                           help='TopoPrune mislabel proxy: AUM training dynamics or kNN label impurity (NLPS)')
 
     # Checkpoint and resumption
     parser.add_argument('--save_path', "-sp", type=str, default='', help='path to save results (default: do not save)')
@@ -173,6 +225,7 @@ def main():
                                   greedy=args.submodular_greedy,
                                   function=args.submodular
                                   )
+            selection_args.update(method_specific_args(args))
             method = methods.__dict__[args.selection](dst_train, args, args.fraction, args.seed, **selection_args)
             subset = method.select()
         print(len(subset["indices"]))
