@@ -3,7 +3,7 @@
 <p align="center">
   <img src="visuals/topoprune.svg" alt="TopoPrune" width="900"/>
   <p align="center">
-    This repository contains code from <i><b>TopoPrune</b></i>. The paper can be accessed for free on <a href="https://openreview.net/forum?id=DulZFWkYOG&filter=excludedInvitations%3ANeurIPS.cc%2F2026%2FConference%2FSubmission11865%2FReviewer_.%2A%2F-%2FLLM_Interaction&nesting=2&sort=date-desc"> <strong>OpenReview »</strong></a> or <a href="https://arxiv.org/abs/2602.02739"><strong>Arxiv »</strong></a>
+    This repository contains code from <i><b>TopoPrune</b></i>. The paper can be accessed on <a href="https://openreview.net/forum?id=DulZFWkYOG&filter=excludedInvitations%3ANeurIPS.cc%2F2026%2FConference%2FSubmission11865%2FReviewer_.%2A%2F-%2FLLM_Interaction&nesting=2&sort=date-desc"> <strong>OpenReview »</strong></a> or <a href="https://arxiv.org/abs/2602.02739"><strong>Arxiv »</strong></a>. Or view the <a href="https://arjunroy.dev/projects/topoprune/"><strong>Project Page »</strong></a>
 </p>
 
 ## Summary
